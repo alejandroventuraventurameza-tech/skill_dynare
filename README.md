@@ -10,115 +10,152 @@ pinned: false
 license: mit
 ---
 
-# 🧪 MacroBuilt — Tu laboratorio macroeconómico
+<div align="center">
 
-**Tu laboratorio macroeconómico.** MacroBuilt toma la economía
-que un estudiante ya derivó a mano (FONCs, condiciones de vaciado de mercado,
-leyes de movimiento) y la traduce a código **Dynare** correcto, **verificado** y
-**explicado paso a paso** — para que los alumnos de macroeconomía de pregrado
-dejen de memorizar modelos y empiecen a *jugar* con ellos.
+# skill_dynare
 
-> One-liner: *Hacemos que los estudiantes de macro lleven sus modelos DSGE de la
-> pizarra a un modelo que corre, entendiendo cada línea, mediante un traductor a
-> Dynare con verificación automática.*
+**Programar modelos DSGE en Dynare, y programarlos bien.**<br>
+Un crash course abierto, una base de conocimiento para IA y MacroBuilt, un traductor con verificación automática.
 
----
+Alejandro Ventura · Universidad del Pacífico
 
-## Crash course de Dynare
+[![Dynare](https://img.shields.io/badge/Dynare-7.x-1f4e79)](https://www.dynare.org/download/)
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2020a%2B-e16737)](https://www.mathworks.com/products/matlab.html)
+[![Idioma](https://img.shields.io/badge/idioma-español-c0392b)](#)
+[![Demo](https://img.shields.io/badge/demo-Hugging%20Face-ffcc4d?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/resaca2014/dynare-translate)
+[![Licencia](https://img.shields.io/badge/licencia-MIT-2ea44f)](LICENSE)
 
-¿Quieres aprender Dynare desde cero? La carpeta [`crash_course/`](crash_course/) tiene
-un curso abierto completo: handout, slides y un taller práctico para programar un
-modelo RBC de punta a punta.
+<a href="crash_course/handout/handout_dynare.pdf"><img src="assets/readme/card_handout.png" height="190" alt="Handout del crash course"></a>&nbsp;&nbsp;
+<a href="crash_course/slides/crash_course_dynare_slides.pdf"><img src="assets/readme/card_slides.png" height="190" alt="Slides del crash course"></a>&nbsp;&nbsp;
+<a href="crash_course/taller/"><img src="assets/readme/card_taller.png" height="190" alt="Taller práctico"></a>
 
-## Demo y sitio
+[**Handout**](crash_course/handout/handout_dynare.pdf) ·
+[**Slides**](crash_course/slides/crash_course_dynare_slides.pdf) ·
+[**Taller**](crash_course/taller/) ·
+[**Empieza aquí**](crash_course/README.md) ·
+[**Demo de MacroBuilt**](https://huggingface.co/spaces/resaca2014/dynare-translate)
 
-- **Demo en vivo:** https://huggingface.co/spaces/resaca2014/dynare-translate
-- **Video demo (2–3 min):** https://youtu.be/Qrj2jqWcGP8
-- **Landing page:** `index.html` (publicable gratis en GitHub Pages).
-
-## El problema
-
-Programar modelos DSGE en Dynare es doloroso para un estudiante de pregrado: la
-sintaxis es única, el material accesible es escaso, los cursos formales son caros
-y de posgrado, y cuando delegan el código a una IA genérica, **esta se equivoca a
-menudo y el alumno ni se entera** (conteos de ecuaciones, condiciones de
-Blanchard-Kahn, *timing* del capital, etc.).
-
-## El insight
-
-Una IA genérica transcribe; nosotros **entendemos el modelo**. Cada ecuación se
-reconoce por su rol económico (FONC del hogar, del productor, vaciado de mercado,
-regla de política) y, antes de entregar nada, un **verificador determinista**
-audita el `.mod`: número de ecuaciones = número de variables, símbolos
-declarados, parámetros con valor, clasificación estado/*jump* para Blanchard-Kahn.
+</div>
 
 ---
 
-## Cómo correrlo
+> **¿Por qué ChatGPT, Claude o Gemini se equivocan tanto al programar en Dynare, y cómo aprender a hacerlo bien?**
+> La sintaxis de Dynare es muy particular y hay poco material de calidad en internet. Por eso la IA entrega código con errores en el *timing* del capital, en el conteo de ecuaciones o en la condición de Blanchard–Kahn, y quien recién empieza no tiene cómo notarlo. Este repositorio ataca el problema desde dos frentes: **enseñar** a leer y escribir un `.mod` línea por línea, y **verificar** automáticamente el código antes de usarlo.
 
-### En local
+<div align="center">
+<img src="assets/readme/irf_rbc.png" width="760" alt="Funciones de impulso-respuesta del modelo RBC del crash course">
+<br>
+<sub>Respuesta de la economía a un choque de productividad de una desviación estándar: el modelo RBC del crash course, resuelto en Dynare 7.1.</sub>
+</div>
+
+---
+
+## Qué hay en este repositorio
+
+| Componente | Qué es | Dónde | Estado |
+|---|---|---|---|
+| **Crash course de Dynare** | Curso abierto: handout de 73 páginas, 57 slides y un taller con 20 huecos para programar un RBC de punta a punta | [`crash_course/`](crash_course/) | ✅ Completo |
+| **MacroBuilt** | App que traduce a Dynare un modelo derivado a mano (texto o foto de pizarra) y lo audita con un verificador determinista | [`app.py`](app.py), [`dynare_translate/`](dynare_translate/) | ✅ [En línea](https://huggingface.co/spaces/resaca2014/dynare-translate) |
+| **Base de conocimiento** | Guía de sintaxis, errores frecuentes y ejemplos `.mod` verificados, pensada para que una IA programe Dynare correctamente | [`context/`](context/), [`examples/`](examples/), [`templates/`](templates/) | 🚧 En construcción |
+
+---
+
+## 📘 Crash course de Dynare
+
+*Del papel al código: un modelo RBC en Dynare.* Un solo modelo, un RBC con trabajo endógeno calibrado como en King y Rebelo (1999), recorrido de principio a fin. Primero se deriva a mano: condiciones de primer orden, estado estacionario, log-linealización y Blanchard–Kahn. Después se programa en Dynare y se explica cada número que imprime.
+
+| Paso | Qué hacer | Material |
+|:---:|---|---|
+| 1 | Instalar MATLAB y Dynare; agregar al *path* **solo** la carpeta `matlab` de Dynare | [`crash_course/README.md`](crash_course/README.md) |
+| 2 | Leer los capítulos 1 y 2: la motivación y el modelo en la pizarra | [Handout](crash_course/handout/handout_dynare.pdf) |
+| 3 | Completar los 20 huecos de `rbc_taller.mod` y comparar con los puntos de control | [`crash_course/taller/`](crash_course/taller/) |
+| 4 | Interpretar las IRF ecuación por ecuación (handout §3.8 o slides, "Resultados") | [Slides](crash_course/slides/crash_course_dynare_slides.pdf) |
+| 5 | Resolver los ejercicios del capítulo 4 | [Handout](crash_course/handout/handout_dynare.pdf) |
+
+<details>
+<summary><b>Scripts de apoyo incluidos</b></summary>
+
+| Archivo | Para qué sirve |
+|---|---|
+| [`rbc_analytical.mod`](crash_course/handout/rbc_analytical.mod) | El modelo completo, la referencia del curso |
+| [`graficar_irfs.m`](crash_course/handout/graficar_irfs.m) | Dibuja las IRF en porcentaje del estado estacionario, listas para presentar |
+| [`reconstruir_irf.m`](crash_course/handout/reconstruir_irf.m) | Rearma las IRF a mano desde `oo_.dr`, para entender el orden DR |
+| [`cuatro_formas/`](crash_course/handout/cuatro_formas/) | El mismo modelo en niveles y en logaritmos, lineal y no lineal |
+
+</details>
+
+---
+
+## 🧪 MacroBuilt
+
+<div align="center">
+<img src="assets/readme/macrobuilt_logo.png" width="340" alt="MacroBuilt">
+</div>
+
+MacroBuilt toma la economía que el investigador ya derivó a mano (condiciones de primer orden, vaciado de mercados, leyes de movimiento) y la traduce a un `.mod` que corre, explicado bloque por bloque. **El economista hace el trabajo económico; la herramienta, el técnico.**
+
+- **Traducir**: texto o foto de pizarra → `.mod` comentado.
+- **Verificar offline**: auditoría sin IA, que funciona sin API key.
+- **Bootcamp**: lecciones cortas que se autocorrigen con el verificador.
+
+Antes de entregar nada, un **verificador determinista** (sin IA y con pruebas automáticas) revisa el código:
+
+- número de ecuaciones = número de variables;
+- símbolos declarados y parámetros con valor;
+- clasificación de variables de estado y de salto para Blanchard–Kahn.
+
+<div align="center">
+<img src="assets/readme/arquitectura.png" width="820" alt="Arquitectura de MacroBuilt">
+</div>
+
+<details>
+<summary><b>Correrlo en local</b></summary>
+
 ```bash
 pip install -r requirements.txt
-cp .env.example .env          # coloca tu DEEPSEEK_API_KEY
+cp .env.example .env          # coloca tu API key (DeepSeek, OpenAI o Anthropic)
 python app.py                 # abre la interfaz Gradio
 ```
 
-### Tests
+Pruebas:
+
 ```bash
 pip install pytest
 python -m pytest tests/ -q
 ```
 
-### Despliegue
-Pensado para **Hugging Face Spaces** (SDK Gradio): el frontmatter de este README
-configura el Space y `app.py` es el entrypoint.
+El proveedor del modelo de lenguaje se elige con `LLM_PROVIDER` (`deepseek`, `openai` o `anthropic`). La pestaña *Verificar offline* no necesita API key.
+
+</details>
 
 ---
 
-## Arquitectura
+## Estructura del repositorio
 
 ```
-.
-├── app.py                       # Interfaz Gradio (entrypoint del Space)
-├── dynare_translate/            # Paquete del producto
-│   └── core/
-│       ├── verifier.py          # Verificador estático DETERMINISTA (sin LLM, testeado)
-│       ├── prompts.py           # System prompt desde la base de conocimiento
-│       ├── translator.py        # Traducción vía API (DeepSeek) + auto-reparación
-│       └── ocr.py               # OCR de la foto (modelos PaddleOCR / PP-OCRv4)
-├── context/DYNARE_CONTEXT.md    # Base de conocimiento (el "cerebro" del prompt)
-├── examples/                    # Modelos .mod de oro (verificados)
-├── tests/                       # Pruebas del verificador y los extractores
-└── docs/research/               # Evidencia de validación (encuesta a alumnos UP)
+skill_dynare/
+├── crash_course/          # Curso abierto de Dynare
+│   ├── handout/           #   handout (PDF + .tex), modelo de referencia y scripts
+│   ├── slides/            #   diapositivas Beamer (PDF + fuentes)
+│   └── taller/            #   rbc_taller.mod con 20 huecos + guía
+├── app.py                 # MacroBuilt: interfaz Gradio
+├── dynare_translate/core/ # verificador, traductor, prompts y OCR
+├── context/               # Base de conocimiento de Dynare para IA
+├── examples/              # Modelos .mod de referencia verificados
+├── templates/             # Plantillas reutilizables
+├── tests/                 # Pruebas del verificador
+└── ROADMAP.md             # Hoja de ruta del proyecto
 ```
 
-El flujo: **entrada económica → traducción (LLM) → verificación estática →
-auto-reparación si hay errores → explicación pedagógica**. El verificador y la
-capa LLM están separados a propósito: lo decidible es determinista y testeado; el
-razonamiento económico vive en el prompt.
+## Hoja de ruta
+
+El proyecto avanza por fases: modelos RBC, New Keynesian, economía abierta, fricciones financieras y modelos avanzados. Cada fase suma ejemplos verificados a la base de conocimiento. El detalle está en [`ROADMAP.md`](ROADMAP.md).
 
 ---
 
-## Herramientas del curso usadas
+<div align="center">
 
-- **APIs de LLM (DeepSeek, compatible con OpenAI)** — motor de traducción y
-  explicación (`dynare_translate/core/translator.py`). Agnóstico de proveedor.
-- **PaddleOCR (PP-OCRv4)** — lectura de ecuaciones desde una foto de pizarra,
-  vía `rapidocr-onnxruntime` (`dynare_translate/core/ocr.py`, pestaña "Foto de
-  pizarra" en `app.py`).
-- **Verificación tipo agente** — auditoría automática del modelo, base del
-  "agente verificador" (`dynare_translate/core/verifier.py`).
-- **Gradio + despliegue** — interfaz y Space público (`app.py`, frontmatter).
+Hecho por **Alejandro Ventura** · Universidad del Pacífico · [Licencia MIT](LICENSE)<br>
+<sub>¿Encontraste un error o tienes una sugerencia? Abre un <a href="https://github.com/alejandroventuraventurameza-tech/skill_dynare/issues">issue</a>.</sub>
 
----
-
-## Estado del repositorio como base de conocimiento
-
-Además del producto, este repo es una base de conocimiento DSGE/Dynare en
-construcción (ver [`ROADMAP.md`](ROADMAP.md) y [`CLAUDE.md`](CLAUDE.md)), con
-ejemplos comentados en `examples/`, contexto para LLMs en `context/` y plantillas
-en `templates/`. Orientado a **Dynare 5.x/6.x**.
-
-## Licencia
-
-MIT.
+</div>
