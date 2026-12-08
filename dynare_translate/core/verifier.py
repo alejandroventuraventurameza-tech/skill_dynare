@@ -255,9 +255,41 @@ def _strip_macros(text):
     return text, uses
 
 
+
+def _unrecognized_char_lines(mod_text: str) -> List[int]:
+    """Líneas con `?` fuera de comentarios y cadenas.
+
+    El lexer de Dynare no reconoce `?` y se detiene con "character unrecognized
+    by lexer". En la práctica es casi siempre un hueco `???` sin completar (p.
+    ej. el taller del crash course). Se conservan los saltos de línea de los
+    comentarios de bloque para reportar el mismo número de línea que Dynare.
+    """
+    text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"),
+                  mod_text, flags=re.DOTALL)
+    found: List[int] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        line = re.sub(r"//.*|%.*", "", line)
+        line = re.sub(r"'[^']*'|\"[^\"]*\"", "", line)
+        if "?" in line:
+            found.append(number)
+    return found
+
+
 def analyze(mod_text: str) -> Report:
     """Analiza estáticamente un archivo .mod y devuelve un Report."""
     report = Report()
+
+    # 0) Caracteres que el lexer de Dynare rechaza (huecos ??? sin completar).
+    #    Es un error duro: no depende del macro-processor.
+    holes = _unrecognized_char_lines(mod_text)
+    if holes:
+        shown = ", ".join(str(n) for n in holes[:8]) + (", …" if len(holes) > 8 else "")
+        report.errors.append(
+            f"Hay `?` fuera de comentarios en {len(holes)} línea(s) ({shown}): "
+            "parecen huecos `???` sin completar. Dynare se detiene con "
+            "\"character unrecognized by lexer\" hasta que los reemplaces."
+        )
+
     text = strip_comments(mod_text)
     text, uses_macro = _strip_macros(text)
     uses_macro = uses_macro or ("@#include" in mod_text)
