@@ -1,6 +1,6 @@
 // ============================================================================
 //  rbc_taller.mod  --  el modelo RBC, hueco por hueco
-//  Crash course de Dynare (Ventura & Echevarria). Dynare 7.1 (compatible 6.x).
+//  Crash course de Dynare (Alejandro Ventura). Dynare 7.1 (compatible 6.x).
 //
 //  TALLER: completa los huecos  ???  numerados [H1]...[H20], etapa por etapa,
 //  en el orden de los bloques de un .mod (handout, sec. 3.2). Dynare solo corre

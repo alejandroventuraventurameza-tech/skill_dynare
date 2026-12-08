@@ -2,7 +2,7 @@
 
 **Del papel al código: un modelo RBC en Dynare.** Material abierto para cualquier
 persona que quiera aprender a llevar un modelo DSGE de la pizarra a Dynare.
-Autores: Alejandro Ventura y Marcelo Echevarría (Universidad del Pacífico).
+Autor: Alejandro Ventura (Universidad del Pacífico).
 
 El curso recorre un solo modelo de punta a punta: un RBC con trabajo endógeno y
 calibración de King y Rebelo (1999). Primero se deriva a mano (condiciones de primer

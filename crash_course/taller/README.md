@@ -1,6 +1,6 @@
 # Taller: el modelo RBC en Dynare, hueco por hueco
 
-Material práctico del *crash course* de Dynare (Ventura & Echevarría). Es el mismo
+Material práctico del *crash course* de Dynare (Alejandro Ventura). Es el mismo
 modelo del handout (capítulos 2 y 3): un RBC con trabajo endógeno y calibración de
 King y Rebelo (1999). Se puede seguir en una sesión guiada o por cuenta propia.
 

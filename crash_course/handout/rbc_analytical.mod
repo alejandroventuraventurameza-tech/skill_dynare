@@ -1,7 +1,7 @@
 // ============================================================================
 //  rbc_analytical.mod
 //  Modelo RBC con solución analítica — economía cerrada, con trabajo endógeno.
-//  Compañero del handout "Un crash course de Dynare" (Ventura & Echevarría).
+//  Compañero del handout "Un crash course de Dynare" (Alejandro Ventura).
 //  Calibración: King & Rebelo (1999).  Probado con Dynare 7.1 (compat. 6.x).
 //
 //  Hogar:        max  E0 Σ β^t [ ln c_t + θ ln(1 - h_t) ]     (Long-Plosser 1983)
