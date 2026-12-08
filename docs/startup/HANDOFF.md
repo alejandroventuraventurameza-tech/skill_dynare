@@ -1,3 +1,5 @@
+> **Archivo histórico (junio de 2026).** Las rutas y pendientes de este traspaso son de esa época: el repo se reorganizó en diciembre de 2026 y este material vive ahora en `docs/startup/`. El estado actual está en `ROADMAP.md`.
+
 # HANDOFF — MacroBuilt (lee esto primero)
 
 > Documento de traspaso para continuar el proyecto con total claridad.

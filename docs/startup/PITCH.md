@@ -1,7 +1,7 @@
 # Guion del pitch — MacroBuilt (formato YC, 7 min)
 
 > **Qué es esto:** el guion EXPLÍCITO de lo que debo decir, lámina por lámina,
-> alineado al deck en `deck/MacroBuilt.pdf` (17 láminas). Lo que está en
+> alineado al deck en `deck/MacroBuilt.pdf` (en esta carpeta) (17 láminas). Lo que está en
 > *cursiva entre comillas* es lo que digo casi literal; lo demás son notas.
 >
 > **Demo en vivo:** https://huggingface.co/spaces/resaca2014/dynare-translate

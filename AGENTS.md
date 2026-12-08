@@ -1,87 +1,140 @@
-# AGENTS.md — Instrucciones para el modelo
+# AGENTS.md — Instrucciones para agentes de IA
 
-Este archivo contiene instrucciones específicas para que Codex trabaje correctamente en este repositorio de Dynare.
-
----
-
-## Contexto del proyecto
-
-Este repositorio es una base de conocimiento para modelado DSGE en Dynare. El objetivo es que Codex pueda:
-1. Generar código Dynare correcto y bien comentado.
-2. Detectar y corregir errores en modelos existentes.
-3. Adaptar modelos de la literatura a Dynare.
-
-El usuario tiene experiencia intermedia en Dynare y DSGE. Los modelos objetivo incluyen NK, economías abiertas, fricciones financieras, y modelos avanzados (HANK).
+Guía para cualquier asistente de código (Claude Code, Codex, Gemini, Cursor…)
+que trabaje en este repositorio. `CLAUDE.md` importa este archivo: edita solo
+este.
 
 ---
 
-## Antes de escribir cualquier código Dynare
+## Qué es este proyecto
 
-1. **Lee `context/DYNARE_CONTEXT.md`** — contiene la guía de sintaxis y errores comunes.
-2. **Verifica el conteo de ecuaciones** — #ecuaciones debe ser igual a #variables en `var`.
-3. **Verifica la notación temporal** — `X(-1)` para rezagos, `X(+1)` para expectativas.
-4. **Identifica variables de estado vs. jump** — para anticipar si se cumplirán las condiciones BK.
+`skill_dynare` busca que una persona **y** una IA puedan programar modelos DSGE
+en Dynare correctamente. Los modelos de lenguaje fallan mucho en Dynare (timing
+del capital, conteo de ecuaciones, Blanchard–Kahn), así que el repo ataca el
+problema desde tres frentes:
+
+1. **Enseñar**: un crash course abierto (`crash_course/`) que lleva un RBC del
+   papel al código.
+2. **Dar contexto**: una base de conocimiento (`context/`) y una biblioteca de
+   `.mod` verificados (`examples/`) que se usan como referencia y few-shot.
+3. **Verificar**: MacroBuilt (`app.py` + `dynare_translate/`), que traduce un
+   modelo derivado a mano a un `.mod` y lo audita con un verificador
+   determinista.
+
+El objetivo de largo plazo es una base de conocimiento cada vez más completa
+(NK, economía abierta, fricciones financieras, HANK), alimentada en sesiones
+cortas con metas diarias. Ver `ROADMAP.md`.
 
 ---
 
-## Estructura del repositorio
+## Estructura
 
 ```
-docs/          — Documentación oficial de Dynare (user guide, papers de referencia)
-examples/      — Modelos de ejemplo completamente comentados
-  01_rbc/            — Real Business Cycle
-  02_new_keynesian/  — New Keynesian
-  03_open_economy/   — Economías abiertas
-  04_financial_frictions/ — Fricciones financieras
-  05_advanced/       — HANK, mercados incompletos
-templates/     — Plantillas base para cada tipo de modelo
-reference/     — Guías rápidas de sintaxis y errores
-context/       — Contexto para LLMs
+crash_course/            Curso abierto (handout, slides, taller). Ver su README.
+context/
+  DYNARE_CONTEXT.md      Base de conocimiento: sintaxis, errores, convenciones.
+                         Es el system prompt de MacroBuilt: mantenlo preciso.
+  classnotes_*.tex       Notas de clase de introducción a Dynare (fuente).
+examples/                Biblioteca de .mod por tema (01_rbc, 02_new_keynesian,
+                         03_open_economy, 04_financial_frictions, 05_advanced).
+                         Procedencia obligatoria en examples/SOURCES.md.
+dynare_translate/core/
+  verifier.py            Verificador estático (sin IA). CLI con exit code.
+  prompts.py             System prompt = contexto + ejemplos verificados.
+  translator.py          Llamada al LLM (BYOK) + bucle de auto-reparación.
+  ocr.py, bootcamp.py    Foto de pizarra y lecciones interactivas.
+app.py                   Interfaz Gradio (Hugging Face Space).
+tests/                   pytest; deben pasar sin red y sin SDKs instalados.
+assets/                  brand/ (logo, arquitectura), readme/ (imágenes del
+                         README), ejemplos/ (fotos de prueba del OCR).
+docs/startup/            Archivo del proyecto de curso Startup (jun. 2026).
+                         Histórico: no se actualiza.
 ```
 
 ---
 
-## Estándar de calidad para archivos `.mod`
+## Antes de escribir o modificar un `.mod`
 
-Todo archivo `.mod` en este repositorio debe:
+1. Lee `context/DYNARE_CONTEXT.md` y busca un ejemplo parecido en `examples/`.
+2. **#ecuaciones = #variables** declaradas en `var`.
+3. **Timing**: `X(-1)` rezago, `X(+1)` expectativa. El capital disponible en t
+   es `K(-1)` (convención de fin de período).
+4. Clasifica variables de estado y de salto para anticipar Blanchard–Kahn.
+5. Escribe el estado estacionario analítico en `steady_state_model` cuando se
+   pueda.
+6. Pasa el verificador:
+   ```bash
+   python dynare_translate/core/verifier.py ruta/al/modelo.mod
+   ```
+7. Si es posible, córrelo en Dynare 7.x. El verificador estático no sustituye
+   una corrida real.
 
-1. Comenzar con un encabezado que incluya:
-   - Nombre del modelo
-   - Referencia bibliográfica (si aplica)
-   - Versión de Dynare
-   - Breve descripción del modelo
-   
-2. Tener comentarios en cada bloque explicando su propósito.
+### Estándar de calidad de un `.mod`
 
-3. Tener comentarios en cada ecuación explicando la intuición económica.
-
-4. Incluir el estado estacionario analítico en `steady_state_model` cuando sea posible.
-
-5. Verificar que corre sin errores antes de commitearlo.
+- Encabezado con nombre del modelo, referencia, versión de Dynare, descripción
+  y autor/fuente.
+- Comentario en cada bloque y en cada ecuación (intuición económica).
+- Logs vs niveles documentado; nada de mezclar sin decirlo.
+- Ningún parámetro sin valor (Dynare solo avisa y el resultado sale mal).
+- Regla de Taylor con coeficiente de inflación > 1.
+- Cuidado con nombres que chocan con funciones de MATLAB (`gamma`, `beta`,
+  `i`, `e`): en el bloque `model` están permitidos, en el preámbulo no siempre.
 
 ---
 
-## Errores que Codex debe evitar
+## Reglas del repositorio
 
-- Usar nombres de variables que choquen con funciones de MATLAB/Octave (p.ej., `gamma`, `beta` son funciones, pero también son parámetros comunes — en Dynare esto está permitido, pero en el preámbulo MATLAB hay que tener cuidado).
-- Olvidar que el capital disponible en t es `K(-1)`, no `K`.
-- Especificar reglas de Taylor con coeficiente de inflación ≤ 1 (viola el principio de Taylor → indeterminación).
-- Mezclar modelos en logaritmos con modelos en niveles sin documentarlo.
-- Omitir el valor de algún parámetro (el warning de Dynare puede pasarse por alto pero el resultado es incorrecto).
+**Crash course** (`crash_course/`):
+- Es abierto para cualquiera: no lo ates a un curso, práctica dirigida ni
+  universidad específicos en el contenido.
+- Autor único: Alejandro Ventura. No agregues coautores.
+- La solución del taller (`rbc_taller_solucion.mod`, `SOLUCIONARIO.md`) **no**
+  se publica: está en `.gitignore`.
+- Material del libro de Galindo, Montecinos y Ortiz (PDF, códigos, datos):
+  **no** se publica. Citarlo está bien.
+- El handout se compila con pdfLaTeX; las slides con XeLaTeX + Biber.
+- `crash_course/handout/rbc_analytical.mod` y `examples/01_rbc/rbc_analytical.mod`
+  deben ser idénticos (hay una prueba que lo exige).
+
+**Corpus** (`examples/`):
+- Solo código de fuente real y atribuida, o verificado en Dynare por una
+  persona. Registra cada archivo en `examples/SOURCES.md`.
+- Los ejemplos de más de 12 000 caracteres no se usan como few-shot (nunca se
+  recortan).
+
+**MacroBuilt y claves de API**:
+- Cada usuario trae su propia clave (BYOK). En un Space público nunca se usa
+  la clave del servidor, salvo que el dueño active
+  `MACROBUILT_ALLOW_SERVER_KEY=1`.
+- Nunca escribas una clave en el código, en un test, en un log ni en un
+  mensaje de error. `.env` está en `.gitignore`.
+- Las pruebas no pueden llamar a una API real: simula `_call_llm` o el SDK.
+
+**Privacidad**:
+- Los datos crudos de la encuesta (`**/research/data/*.csv`) tienen correos:
+  nunca se versionan.
+- No publiques correos ni datos personales de terceros.
+
+**Git**:
+- Rama de trabajo: `first_branch`; se integra a `main` por pull request.
+- No edites `.github/` sin que el dueño lo pida.
 
 ---
 
-## Flujo de trabajo recomendado
+## Comandos útiles
 
-Cuando el usuario pide escribir un nuevo modelo:
-1. Identificar el tipo de modelo y buscar el template correspondiente en `templates/`.
-2. Revisar si hay un ejemplo similar en `examples/`.
-3. Escribir las ecuaciones con comentarios inline.
-4. Especificar el estado estacionario analíticamente.
-5. Verificar el conteo de ecuaciones y variables.
-6. Añadir el bloque de shocks y el comando `stoch_simul`.
-7. Documentar el archivo con el encabezado estándar.
+```bash
+pip install -r requirements-dev.txt                       # dependencias + pytest
+python -m pytest tests/ -q                                # pruebas
+python dynare_translate/core/verifier.py examples/*/*.mod # auditar el corpus
+python app.py                                             # app local (Gradio)
+```
 
-## Imported Claude Cowork project instructions
+En MATLAB:
 
-Me gustaría que creáramos un repositorio (en esta carpeta claramente) para publicarlo en Git que nos ayude a poder programar modelos DSGE en Dynare. Esto lo hago porque he notado que existe un patrón marcado con Claude, Gemini, ChatGPT que les cuesta demasiado codear en Dynare. Supongo que es por el nivel de abstracción, etc. Por ello, me gustaría alimentar del user guide de la misma página de Dynare, luego subir más  y más files para que te entrenes y subirte ejemplos de códigos, etc. Todo lo necesario para que puedas entender a detalle cómo es el coding en Dynare. No sé como pudiéramos hacer que este proyecto se lleve a cabo, sé que nos demoraremos un tiempo hasta que te entrenes y entiendas todo pero lo podemos ir haciendo secuencialmente con metas diarias (no hay apuro así que podamos nuestro tiempo). Armar un pipeline claro, mejoras, y hacer que se pueda ir potenciando cada vez más y más.
+```matlab
+addpath('C:\dynare\7.2\matlab')   % solo la carpeta matlab de Dynare
+cd crash_course/handout
+dynare rbc_analytical             % caso base
+dynare rbc_analytical -DDELTA1=1  % experimento delta = 1
+```

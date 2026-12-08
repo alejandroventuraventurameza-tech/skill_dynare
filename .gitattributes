@@ -1,2 +1,16 @@
-# Auto detect text files and perform LF normalization
+# Normalización de fin de línea
 * text=auto
+
+# Binarios
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.docx binary
+
+# GitHub: resaltar los .mod de Dynare con la sintaxis de MATLAB (Dynare no
+# tiene lenguaje propio en Linguist y .mod se confundiría con Modula-2/AMPL).
+*.mod linguist-language=MATLAB linguist-detectable=true
+
+# GitHub: el archivo de la startup no cuenta en las estadísticas de lenguajes.
+docs/startup/** linguist-documentation
