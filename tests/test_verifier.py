@@ -211,6 +211,31 @@ def test_steady_state_operator_recognized():
         assert r.ok, f"{op}: esperaba sin errores, pero hubo: {r.errors}"
 
 
+def test_unfilled_holes_are_errors_even_with_macros():
+    # Un hueco ??? sin completar rompe el lexer de Dynare: error duro, aunque el
+    # archivo use el macro-processor (que degrada otros errores a advertencias).
+    mod = "@#define X = 1\n" + VALID_RBC.replace("Y = C + I;", "Y = ??? + I;")
+    r = analyze(mod)
+    assert not r.ok
+    assert any("???" in e for e in r.errors)
+
+
+def test_question_marks_in_comments_and_strings_are_fine():
+    mod = ("// ¿completaste los huecos ???\n/* nota: ¿por qué?\n */\n"
+           + VALID_RBC.replace("varexo e_a;", "varexo e_a (long_name='¿shock?');"))
+    r = analyze(mod)
+    assert r.ok, r.errors
+
+
+def test_taller_template_is_flagged_at_first_hole():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, "crash_course", "taller", "rbc_taller.mod")
+    r = analyze(open(path, encoding="utf-8").read())
+    assert not r.ok
+    # Misma línea que reporta Dynare 7.1 en la guía del taller (línea 37).
+    assert "(37," in r.errors[0]
+
+
 if __name__ == "__main__":
     # Runner mínimo sin pytest
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
