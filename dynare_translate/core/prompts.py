@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import glob
 import os
+from functools import lru_cache
 from typing import List, Tuple
 
 from .verifier import analyze
@@ -21,7 +22,7 @@ _CONTEXT_PATH = os.path.join(_REPO_ROOT, "context", "DYNARE_CONTEXT.md")
 _EXAMPLES_DIR = os.path.join(_REPO_ROOT, "examples")
 
 _FEWSHOT_N = int(os.environ.get("DYNARE_FEWSHOT_N", "2"))
-_FEWSHOT_MAX_CHARS = int(os.environ.get("DYNARE_FEWSHOT_MAX_CHARS", "6000"))
+_FEWSHOT_MAX_CHARS = int(os.environ.get("DYNARE_FEWSHOT_MAX_CHARS", "12000"))
 
 
 def _read(path: str) -> str:
@@ -35,20 +36,32 @@ def _read(path: str) -> str:
 def load_verified_examples(max_examples: int = _FEWSHOT_N,
                            max_chars: int = _FEWSHOT_MAX_CHARS
                            ) -> List[Tuple[str, str]]:
-    """Carga .mod de `examples/` que PASAN el verificador estático."""
+    """Carga .mod de `examples/` que PASAN el verificador estático.
+
+    - Nunca recorta un archivo: un .mod truncado enseñaría código roto, así que
+      los que superan `max_chars` se omiten.
+    - Diversifica: toma primero un ejemplo por carpeta temática (01_rbc,
+      02_new_keynesian, ...) y solo después repite carpeta.
+    """
     paths = sorted(glob.glob(os.path.join(_EXAMPLES_DIR, "**", "*.mod"),
-                             recursive=True))
-    out: List[Tuple[str, str]] = []
+                             recursive=True), key=str.casefold)
+    by_topic: dict = {}
     for path in paths:
         code = _read(path)
-        if not code.strip():
+        if not code.strip() or len(code) > max_chars:
             continue
         if not analyze(code).ok:
             continue
-        rel = os.path.relpath(path, _REPO_ROOT)
-        out.append((rel, code[:max_chars]))
-        if len(out) >= max_examples:
-            break
+        topic = os.path.relpath(os.path.dirname(path), _EXAMPLES_DIR)
+        rel = os.path.relpath(path, _REPO_ROOT).replace(os.sep, "/")
+        by_topic.setdefault(topic, []).append((rel, code))
+
+    out: List[Tuple[str, str]] = []
+    queues = [list(v) for _, v in sorted(by_topic.items())]
+    while len(out) < max_examples and any(queues):
+        for queue in queues:
+            if queue and len(out) < max_examples:
+                out.append(queue.pop(0))
     return out
 
 
@@ -118,8 +131,13 @@ Devuelve SIEMPRE, en este orden:
 """
 
 
+@lru_cache(maxsize=1)
 def build_system_prompt() -> str:
-    """Ensambla el system prompt completo desde la base de conocimiento."""
+    """Ensambla el system prompt completo desde la base de conocimiento.
+
+    Se calcula una vez por proceso: el contexto y los ejemplos solo cambian
+    con un nuevo despliegue.
+    """
     context = _read(_CONTEXT_PATH) or "(base de conocimiento no disponible)"
     examples = _format_examples_block(load_verified_examples())
     return _SYSTEM_TEMPLATE.format(

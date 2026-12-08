@@ -421,8 +421,18 @@ def analyze(mod_text: str) -> Report:
 
 if __name__ == "__main__":  # pragma: no cover
     import sys
-    if len(sys.argv) > 1:
-        with open(sys.argv[1], "r", encoding="utf-8") as fh:
-            print(analyze(fh.read()).to_markdown())
-    else:
-        print("Uso: python verifier.py modelo.mod")
+
+    _paths = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not _paths:
+        print("Uso: python dynare_translate/core/verifier.py modelo.mod [otro.mod ...]\n"
+              "Devuelve código de salida 1 si algún archivo tiene errores.")
+        sys.exit(0 if ("-h" in sys.argv or "--help" in sys.argv) else 2)
+    _failed = 0
+    for _path in _paths:
+        with open(_path, "r", encoding="utf-8") as _fh:
+            _report = analyze(_fh.read())
+        if len(_paths) > 1:
+            print(f"\n## {_path}\n")
+        print(_report.to_markdown())
+        _failed += 0 if _report.ok else 1
+    sys.exit(1 if _failed else 0)

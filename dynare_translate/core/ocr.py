@@ -14,6 +14,8 @@ imagen avisa que el OCR no está disponible, pero el resto no se cae).
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from typing import List, Tuple
 
 _engine = None
@@ -45,6 +47,37 @@ def _reading_order(item: Tuple) -> Tuple[float, float]:
     return (min(ys), min(xs))
 
 
+# Confusiones típicas del OCR en ecuaciones. Solo se corrigen las que no son
+# ambiguas; el resto queda para la revisión humana en la caja de texto.
+_LOOKALIKES = str.maketrans({
+    "工": "I",   # I mayúscula leída como carácter CJK
+    "一": "-", "ー": "-", "−": "-", "–": "-", "—": "-",
+    "×": "*", "·": "*",
+})
+_PARAMS = r"(?:alpha|beta|gamma|delta|eta|theta|kappa|lambda|mu|nu|phi|psi|rho|sigma|tau|omega|chi|xi)"
+_TIMING_L = re.compile(r"\(([+-])\s*[lI|]\s*\)")          # K(-l) -> K(-1)
+_ONE_MINUS = re.compile(r"\(\s*[lI|]\s*-\s*(?=" + _PARAMS + r"\b)")  # (l-delta) -> (1-delta)
+
+
+def normalize_math_text(text: str) -> str:
+    """Limpia confusiones inequívocas del OCR en texto de ecuaciones.
+
+    - Normaliza caracteres de ancho completo y variantes Unicode (NFKC).
+    - Cambia lookalikes (工 -> I, guiones largos -> -, × -> *).
+    - `(-l)` / `(+l)` -> `(-1)` / `(+1)` (timing de Dynare).
+    - `(l-delta)` -> `(1-delta)` cuando sigue un parámetro griego conocido.
+
+    No toca una `l` aislada (puede ser el trabajo) ni `~` (podría ser `^`).
+    """
+    out = []
+    for line in (text or "").splitlines():
+        line = unicodedata.normalize("NFKC", line).translate(_LOOKALIKES)
+        line = _TIMING_L.sub(lambda m: f"({m.group(1)}1)", line)
+        line = _ONE_MINUS.sub("(1-", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def image_to_text(image_path: str) -> str:
     """Extrae el texto de una imagen y lo devuelve en orden de lectura.
 
@@ -64,4 +97,5 @@ def image_to_text(image_path: str) -> str:
     if not result:
         return ""
     items: List[Tuple] = sorted(result, key=_reading_order)
-    return "\n".join(str(it[1]).strip() for it in items if str(it[1]).strip())
+    raw = "\n".join(str(it[1]).strip() for it in items if str(it[1]).strip())
+    return normalize_math_text(raw)
