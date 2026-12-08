@@ -1,7 +1,7 @@
 # Slides: Un crash course de Dynare
 
-Presentación de la sesión de 3 horas (con una pausa de 10 minutos). Adapta la plantilla
-Beamer del curso: formato 4:3, portada negra y blanca, paleta y cabecera por secciones.
+Presentación de la sesión de 3 horas (con una pausa de 10 minutos). Adapta una plantilla
+Beamer: formato 4:3, portada negra y blanca, paleta y cabecera por secciones.
 
 | Archivo | Función |
 |---|---|
@@ -25,8 +25,7 @@ Beamer del curso: formato 4:3, portada negra y blanca, paleta y cabecera por sec
 | Cierre | 165–180 | `vs-datos` a `referencias-modelo` |
 
 Las cifras de la sección de resultados salen de la regla de decisión de Dynare 7.1
-(`handout/rbc_analytical.mod`) pasada a elasticidades. Coinciden con las de la
-presentación de la recitación 01 y con `oo_.irfs`.
+(`handout/rbc_analytical.mod`) pasada a elasticidades y coinciden con `oo_.irfs`.
 
 ## Compilación
 

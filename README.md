@@ -24,6 +24,12 @@ dejen de memorizar modelos y empiecen a *jugar* con ellos.
 
 ---
 
+## Crash course de Dynare
+
+¿Quieres aprender Dynare desde cero? La carpeta [`crash_course/`](crash_course/) tiene
+un curso abierto completo: handout, slides y un taller práctico para programar un
+modelo RBC de punta a punta.
+
 ## Demo y sitio
 
 - **Demo en vivo:** https://huggingface.co/spaces/resaca2014/dynare-translate

@@ -1,17 +1,19 @@
 # Taller: el modelo RBC en Dynare, hueco por hueco
 
 Material práctico del *crash course* de Dynare (Ventura & Echevarría). Es el mismo
-modelo del handout y de la PD06 de Macro II, partes C y G: un RBC con trabajo
-endógeno y calibración de King y Rebelo (1999).
+modelo del handout (capítulos 2 y 3): un RBC con trabajo endógeno y calibración de
+King y Rebelo (1999). Se puede seguir en una sesión guiada o por cuenta propia.
 
 El archivo de trabajo es `rbc_taller.mod`: tiene 20 huecos `???`, numerados
-`[H1]`…`[H20]`, que completas en clase. La solución y el solucionario, con cada hueco
-explicado, se comparten al final del taller.
+`[H1]`…`[H20]`, que completas paso a paso. Las cifras de los puntos de control, más
+abajo, te dicen si vas bien. Si estudias por tu cuenta y te quedas atascado, el modelo
+completo está en `../handout/rbc_analytical.mod`: úsalo solo para revisar al final.
 
 ## Antes de empezar
 
 ```matlab
->> addpath C:\dynare\7.1\matlab        % la ruta de tu instalación
+>> addpath C:\dynare\7.2\matlab                 % Windows (cambia 7.2 por tu versión)
+>> addpath /Applications/Dynare/7.2/matlab        % macOS
 >> cd <carpeta donde está rbc_taller.mod>
 ```
 
@@ -73,7 +75,7 @@ En la regla de decisión (`POLICY AND TRANSITION FUNCTIONS`):
 Y las IRF: en el impacto, el consumo sube 0.42 % y las horas 0.52 % sobre su
 estado estacionario. Las horas cruzan a terreno negativo hacia el trimestre 30.
 
-## Punto de control 4 — depreciación total (PD06, G.5)
+## Punto de control 4 — depreciación total (handout, §3.11)
 
 ```matlab
 >> dynare rbc_taller -DDELTA1=1

@@ -19,7 +19,7 @@
 //  Timing de Dynare: k es el capital ELEGIDO en t; k(-1) es el que se usa en t.
 // ============================================================================
 
-// ---- Interruptor de depreciacion (parte G.5 de la PD06) --------------------
+// ---- Interruptor de depreciacion (handout, sec. 3.11) ---------------------
 //   dynare rbc_taller               -> delta = 0.025 (caso base)
 //   dynare rbc_taller -DDELTA1=1    -> delta = 1     (Long-Plosser)
 @#ifndef DELTA1
@@ -55,7 +55,7 @@ phi       = 0.979;     // persistencia de la PTF
 sigma_eps = 0.0072;    // desviacion estandar del choque
 hss       = 0.20;      // horas en estado estacionario (objetivo)
 
-// ---- Estado estacionario en forma cerrada (handout 2.2; PD06, parte C) -----
+// ---- Estado estacionario en forma cerrada (handout 2.2) ---------------------
 // [H3] La Euler en estado estacionario despeja r_ss.
 r_ss  = ???;
 // [H4] De la demanda de capital y la produccion: k_ss en funcion de hss y r_ss.
