@@ -1,40 +1,34 @@
-# Biblioteca de ejemplos (.mod)
+# Biblioteca de ejemplos (`.mod`)
 
-Esta carpeta es el **corpus de referencia** del producto. Los archivos `.mod`
-aquí se usan como ejemplos few-shot para la traducción (ver
-`dynare_translate/core/prompts.py`, función `load_verified_examples`).
+Corpus de referencia del proyecto. Sirve a dos públicos:
 
-## Estándar de procedencia (IMPORTANTE)
-
-El corpus debe ser **código real, escrito por autores o por el equipo de
-Dynare** — NO código generado por una IA. Esa es justamente la ventaja del
-producto: aprendemos de fuentes verificadas, no de modelos que pueden
-equivocarse.
-
-Fuentes recomendadas para poblar el corpus:
-- **Johannes Pfeifer — DSGE_mod** (réplicas verificadas de papers clásicos).
-- **Macroeconomic Model Database (MMB)** (modelos estandarizados).
-- **Ejemplos oficiales de Dynare** (`.../matlab/examples/` y la documentación).
-- **Repos de autores** y materiales de cursos/summer schools.
-
-## Reglas para añadir un ejemplo
-
-1. El `.mod` debe ser de una fuente real y verificable. Anótala en `SOURCES.md`.
-2. Respeta la licencia de origen y atribuye al autor (en el encabezado del .mod
-   y en `SOURCES.md`).
-3. Debe **pasar el verificador estático**; si no, no se usará como few-shot:
-   ```bash
-   python dynare_translate/core/verifier.py examples/<ruta>.mod
-   ```
-4. Idealmente, debe **correr en Dynare** sin errores (verificación dinámica).
+- **Personas**: modelos completos y comentados para estudiar o reutilizar.
+- **La IA de MacroBuilt**: `dynare_translate/core/prompts.py` toma de aquí los
+  ejemplos few-shot. Solo usa los que pasan el verificador, prioriza uno por
+  carpeta temática y omite los de más de 12 000 caracteres (nunca los recorta:
+  un `.mod` truncado enseñaría código roto).
 
 ## Organización
 
 ```
 examples/
-  01_rbc/                 # Real Business Cycle
-  02_new_keynesian/       # New Keynesian (RANK)
-  03_open_economy/        # Economías abiertas (SOE, two-country)
-  04_financial_frictions/ # BGG, Gertler-Karadi
-  05_advanced/            # HANK, mercados incompletos
+  01_rbc/                 Real Business Cycle
+  02_new_keynesian/       New Keynesian (RANK)
+  03_open_economy/        Economías abiertas (SOE, dos países)        — pendiente
+  04_financial_frictions/ BGG, Gertler–Karadi                         — pendiente
+  05_advanced/            TANK, HANK, mercados incompletos            — pendiente
+  SOURCES.md              Procedencia y estado de verificación de cada archivo
 ```
+
+## Reglas para añadir un ejemplo
+
+1. **Fuente real y atribuida**, o modelo escrito por el equipo y **corrido en
+   Dynare** por una persona. No se aceptan `.mod` generados por IA sin esa
+   corrida: el objetivo del corpus es enseñar código que funciona.
+2. Encabezado con modelo, referencia, versión de Dynare, descripción y autor.
+3. Respeta la licencia de origen y regístralo en [`SOURCES.md`](SOURCES.md).
+4. Debe pasar el verificador estático:
+   ```bash
+   python dynare_translate/core/verifier.py examples/<carpeta>/<archivo>.mod
+   ```
+5. Idealmente, córrelo en Dynare y anota la versión en `SOURCES.md`.

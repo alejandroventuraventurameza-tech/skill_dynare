@@ -56,7 +56,7 @@ Alejandro Ventura · Universidad del Pacífico
 |---|---|---|---|
 | **Crash course de Dynare** | Curso abierto: handout de 73 páginas, 57 slides y un taller con 20 huecos para programar un RBC de punta a punta | [`crash_course/`](crash_course/) | ✅ Completo |
 | **MacroBuilt** | App que traduce a Dynare un modelo derivado a mano (texto o foto de pizarra) y lo audita con un verificador determinista | [`app.py`](app.py), [`dynare_translate/`](dynare_translate/) | ✅ [En línea](https://huggingface.co/spaces/resaca2014/dynare-translate) |
-| **Base de conocimiento** | Guía de sintaxis, errores frecuentes y ejemplos `.mod` verificados, pensada para que una IA programe Dynare correctamente | [`context/`](context/), [`examples/`](examples/), [`templates/`](templates/) | 🚧 En construcción |
+| **Base de conocimiento** | Guía de sintaxis, errores frecuentes y ejemplos `.mod` verificados, pensada para que una IA programe Dynare correctamente | [`context/`](context/), [`examples/`](examples/) | 🚧 En construcción |
 
 ---
 
@@ -95,8 +95,10 @@ Alejandro Ventura · Universidad del Pacífico
 MacroBuilt toma la economía que el investigador ya derivó a mano (condiciones de primer orden, vaciado de mercados, leyes de movimiento) y la traduce a un `.mod` que corre, explicado bloque por bloque. **El economista hace el trabajo económico; la herramienta, el técnico.**
 
 - **Traducir**: texto o foto de pizarra → `.mod` comentado.
-- **Verificar offline**: auditoría sin IA, que funciona sin API key.
+- **Verificar offline**: auditoría sin IA y sin clave de API.
 - **Bootcamp**: lecciones cortas que se autocorrigen con el verificador.
+
+**Cada persona usa su propia clave de API** (DeepSeek, OpenAI o Anthropic). La clave viaja solo con la solicitud, no se guarda y el costo va a la cuenta de quien traduce: con DeepSeek, del orden de un centavo de dólar por traducción. El verificador, el bootcamp y el OCR no necesitan clave.
 
 Antes de entregar nada, un **verificador determinista** (sin IA y con pruebas automáticas) revisa el código:
 
@@ -112,19 +114,18 @@ Antes de entregar nada, un **verificador determinista** (sin IA y con pruebas au
 <summary><b>Correrlo en local</b></summary>
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env          # coloca tu API key (DeepSeek, OpenAI o Anthropic)
-python app.py                 # abre la interfaz Gradio
+pip install -r requirements-dev.txt   # app + pytest
+python app.py                         # abre la interfaz en http://127.0.0.1:7860
+python -m pytest tests/ -q            # pruebas (no llaman a ninguna API)
 ```
 
-Pruebas:
+En local puedes pegar la clave en la app o, si prefieres no pegarla cada vez, copiar `.env.example` a `.env` y escribirla ahí. El verificador también funciona desde la terminal:
 
 ```bash
-pip install pytest
-python -m pytest tests/ -q
+python dynare_translate/core/verifier.py examples/01_rbc/rbc_analytical.mod
 ```
 
-El proveedor del modelo de lenguaje se elige con `LLM_PROVIDER` (`deepseek`, `openai` o `anthropic`). La pestaña *Verificar offline* no necesita API key.
+<sub>Si despliegas tu propio Space en Hugging Face, la app ignora las claves del servidor para que nadie gaste la tuya. Para cambiarlo, define `MACROBUILT_ALLOW_SERVER_KEY=1`.</sub>
 
 </details>
 
@@ -138,18 +139,22 @@ skill_dynare/
 │   ├── handout/           #   handout (PDF + .tex), modelo de referencia y scripts
 │   ├── slides/            #   diapositivas Beamer (PDF + fuentes)
 │   └── taller/            #   rbc_taller.mod con 20 huecos + guía
-├── app.py                 # MacroBuilt: interfaz Gradio
-├── dynare_translate/core/ # verificador, traductor, prompts y OCR
 ├── context/               # Base de conocimiento de Dynare para IA
-├── examples/              # Modelos .mod de referencia verificados
-├── templates/             # Plantillas reutilizables
-├── tests/                 # Pruebas del verificador
-└── ROADMAP.md             # Hoja de ruta del proyecto
+├── examples/              # Biblioteca de .mod verificados, con procedencia
+├── app.py                 # MacroBuilt: interfaz Gradio
+├── dynare_translate/core/ # verificador, traductor, prompts, OCR y bootcamp
+├── tests/                 # Pruebas automáticas (pytest)
+├── assets/                # Logo, imágenes del README y fotos de prueba del OCR
+├── docs/startup/          # Archivo de MacroBuilt como proyecto de startup (2026)
+├── AGENTS.md              # Reglas para asistentes de IA (CLAUDE.md lo importa)
+└── ROADMAP.md             # Hoja de ruta y bitácora
 ```
 
 ## Hoja de ruta
 
 El proyecto avanza por fases: modelos RBC, New Keynesian, economía abierta, fricciones financieras y modelos avanzados. Cada fase suma ejemplos verificados a la base de conocimiento. El detalle está en [`ROADMAP.md`](ROADMAP.md).
+
+¿Vas a trabajar en el repo con Claude Code, Codex u otro asistente? Las reglas del proyecto están en [`AGENTS.md`](AGENTS.md).
 
 ---
 

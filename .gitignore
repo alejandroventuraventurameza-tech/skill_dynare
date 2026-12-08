@@ -17,9 +17,9 @@ __pycache__/
 *.jnl
 
 # Datos crudos de la encuesta con PII (correos) — NUNCA publicar
-docs/research/data/*.csv
-docs/research/data/*.xlsx
-docs/research/data/*.xls
+**/research/data/*.csv
+**/research/data/*.xlsx
+**/research/data/*.xls
 
 # Corpus externo de referencia (MMB) — pesado y con licencias propias: NO publicar
 mmb-rep-master/

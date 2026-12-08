@@ -1,114 +1,100 @@
-# Roadmap del Proyecto
+# Hoja de ruta
 
-## Objetivo general
-Construir una base de conocimiento completa sobre Dynare que permita a un LLM generar código DSGE correcto y bien especificado.
+## Objetivo
 
----
+Que una persona y una IA puedan programar modelos DSGE en Dynare correctamente.
+Para eso el repo combina tres piezas que se refuerzan entre sí:
 
-## Fase 1 — Fundamentos (Semana 1-2)
-**Meta:** Sentar las bases del repositorio y la documentación de referencia.
+| Pieza | Para qué |
+|---|---|
+| **Crash course** (`crash_course/`) | Enseñar a escribir y leer un `.mod`, del papel al código |
+| **Base de conocimiento** (`context/`, `examples/`) | Darle a la IA reglas y ejemplos verificados |
+| **MacroBuilt** (`app.py`, `dynare_translate/`) | Traducir un modelo derivado a mano y auditarlo sin IA |
 
-- [x] Estructura del repositorio
-- [ ] Guía de sintaxis Dynare (`reference/syntax_guide.md`)
-- [ ] Cheatsheet de comandos (`reference/commands_cheatsheet.md`)
-- [ ] Guía de errores comunes (`reference/common_errors.md`)
-- [ ] Contexto para LLM — versión inicial (`context/DYNARE_CONTEXT.md`)
-- [ ] Primer modelo RBC básico comentado (`examples/01_rbc/rbc_basic.mod`)
-- [ ] Documentación oficial de Dynare (`docs/`)
+Se avanza por sesiones cortas, con una meta concreta por sesión. Calidad antes
+que volumen: cinco ejemplos perfectos valen más que quinientas páginas a medias.
 
-## Fase 2 — Modelos New Keynesian (Semana 3-4)
-**Meta:** Cubrir el modelo NK estándar y sus variantes más comunes.
-
-- [ ] Modelo NK básico (Galí 2008) con regla de Taylor
-- [ ] Modelo NK con hábitos en consumo
-- [ ] Modelo NK con costos de ajuste de capital
-- [ ] Análisis de política monetaria (IRFs ante shocks de tasa de interés)
-- [ ] Guía de especificación de reglas de Taylor en Dynare
-
-## Fase 3 — Economías Abiertas (Semana 5-6)
-**Meta:** Modelos con sector externo.
-
-- [ ] Modelo SOE (Small Open Economy) básico
-- [ ] Modelo con tipo de cambio nominal
-- [ ] Modelo de dos países (two-country)
-- [ ] Paridad uncovered interest rate y sus variantes
-- [ ] Shocks de términos de intercambio
-
-## Fase 4 — Fricciones Financieras (Semana 7-8)
-**Meta:** Modelos con sector financiero.
-
-- [ ] Modelo BGG (Bernanke-Gertler-Gilchrist 1999)
-- [ ] Modelo con acelerador financiero simplificado
-- [ ] Modelo con intermediarios financieros (Gertler-Karadi)
-- [ ] Crisis financiera y política macroprudencial
-
-## Fase 5 — Modelos Avanzados (Semana 9+)
-**Meta:** Modelos de frontera de la literatura.
-
-- [ ] HANK básico (Heterogeneous Agent New Keynesian)
-- [ ] Mercados incompletos (Bewley-Huggett-Aiyagari)
-- [ ] Modelos con fricciones de búsqueda y emparejamiento
-- [ ] TANK (Two-Agent New Keynesian) como aproximación a HANK
-
-## Fase 6 — Herramientas y Automatización (Continuo)
-**Meta:** Facilitar el workflow de modelado.
-
-- [ ] Templates para tipos de modelos más comunes
-- [ ] Scripts de diagnóstico (chequeo de BK conditions, rank conditions)
-- [ ] Guía de calibración de parámetros
-- [ ] Guía de estimación bayesiana en Dynare
-- [ ] Prompts optimizados para distintos tipos de modelos
+Estado: ✅ hecho · 🚧 en curso · ⬜ pendiente
 
 ---
 
-## Criterio de calidad para los ejemplos
+## Fase 1 — Fundamentos y RBC
 
-Cada archivo `.mod` debe incluir:
-1. **Encabezado** — descripción del modelo, referencia bibliográfica, versión de Dynare
-2. **Comentarios en cada bloque** — explicando qué hace cada sección
-3. **Comentarios en cada ecuación** — intuición económica
-4. **Valores de estado estacionario** — explicados cuando son no triviales
-5. **Verificación** — confirmación de que el modelo corre sin errores
+- ✅ Estructura del repositorio
+- ✅ Base de conocimiento `context/DYNARE_CONTEXT.md`: sintaxis, errores
+  frecuentes, timing oficial, valores por defecto de `stoch_simul`
+- ✅ RBC con trabajo comentado y **corrido en Dynare 7.1/7.2**
+  (`examples/01_rbc/rbc_analytical.mod`)
+- ✅ Crash course: handout (73 pp.), slides (57) y taller con 20 huecos
+- 🚧 Ingesta del manual oficial de Dynare, sección por sección
+- ⬜ Cheatsheet de comandos de una página
+- ⬜ Plantilla de entrada para el traductor (qué debe entregar el investigador)
+
+## Fase 2 — New Keynesian
+
+- 🚧 NK con gobierno y dinero, Galí (2015) cap. 3
+  (`examples/02_new_keynesian/NK_Government.mod`; falta confirmarlo en Dynare)
+- ⬜ NK básico de tres ecuaciones con regla de Taylor
+- ⬜ NK con hábitos y costos de ajuste de capital
+- ⬜ Guía de especificación de reglas de Taylor (principio de Taylor, determinación)
+
+## Fase 3 — Economía abierta
+
+- ⬜ SOE básico (Galí y Monacelli)
+- ⬜ Tipo de cambio, UIP y sus variantes
+- ⬜ Dos países y mercados incompletos
+- ⬜ Caso de prueba real: Corsetti y Müller (2006), *Twin Deficits*
+
+## Fase 4 — Fricciones financieras
+
+- ⬜ Acelerador financiero (Bernanke, Gertler y Gilchrist, 1999)
+- ⬜ Intermediarios financieros (Gertler y Karadi, 2011)
+
+## Fase 5 — Modelos avanzados
+
+- ⬜ TANK como puerta de entrada a HANK
+- ⬜ HANK básico y mercados incompletos
+
+## Transversal — Crash course
+
+- ⬜ Guion docente para dictar la sesión de 3 horas
+- ⬜ Módulo de simulaciones (momentos empíricos, `periods`, semillas)
+- ⬜ Módulo de evidencia empírica (datos, filtro HP, comparación con el modelo)
+- ⬜ Video de instalación de MATLAB y Dynare
+
+## Transversal — MacroBuilt y herramientas
+
+- ✅ Verificador estático determinista (conteos, símbolos, parámetros, BK)
+- ✅ Traductor con auto-reparación y OCR de pizarra
+- ✅ Bootcamp interactivo de 4 lecciones
+- ✅ Cada usuario usa su propia clave de API (BYOK)
+- ⬜ Verificación dinámica: correr cada `.mod` del corpus en Dynare/Octave en CI
+- ⬜ Parser multiarchivo (`@#include`) para auditar los modelos del MMB
+- ⬜ Plantillas por tipo de modelo y más lecciones en el bootcamp
+- ⬜ Guías de calibración y de estimación bayesiana
 
 ---
 
-## Log de progreso
+## Criterio de calidad de los ejemplos
 
-| Fecha      | Tarea completada                                                          |
-|------------|---------------------------------------------------------------------------|
-| 2026-05-23 | Estructura base del repositorio creada                                    |
-| 2026-06-20 | Visión del proyecto definida: skill de traducción DSGE → Dynare           |
-| 2026-06-20 | Decisiones de diseño acordadas (scope, arquitectura, prioridades)         |
-| 2026-06-20 | Paper objetivo para caso de prueba: Corsetti & Müller (2006) Twin Deficits|
-| 2026-06-20 | Proyecto convertido en proyecto final de curso                            |
+Cada `.mod` del corpus debe tener:
+
+1. Encabezado con modelo, referencia, versión de Dynare, descripción y fuente.
+2. Comentarios en cada bloque y en cada ecuación (intuición económica).
+3. Estado estacionario analítico cuando sea posible.
+4. Verificación estática aprobada y, en lo posible, una corrida en Dynare.
+5. Registro de procedencia en `examples/SOURCES.md`.
 
 ---
 
-## Visión de producto (mediano plazo) — de herramienta a comunidad
+## Bitácora
 
-MacroBuilt no se queda en un traductor. La hoja de ruta es convertir el bootcamp
-en una **plataforma de aprendizaje y una comunidad** para macroeconomistas que
-programan.
-
-**Bootcamp profesional (evolución del actual):**
-- **Videos hechos por profesores** (incluido el founder como TA de la UP).
-- **Sección de ejercicios** (la parte práctica), autocorregidos por el verificador.
-- **Evaluaciones** y seguimiento de progreso por alumno.
-- **Proyecto final**: cada estudiante construye y replica su propio modelo.
-- **Certificación**.
-
-**Comunidad y networking:**
-- Una **comunidad de programación para macroeconomistas** (foros, mentoría,
-  showcase de proyectos, bolsa de RA/tesis).
-- Networking entre estudiantes, TAs, profesores e investigadores de LatAm.
-
-**Más allá de Dynare:**
-- Expandir a otros lenguajes/entornos del flujo macro-cuantitativo: **Python**
-  (modelos, datos, simulación), R, MATLAB/Octave, y herramientas de estimación.
-- MacroBuilt como el lugar donde un economista aprende a programar de principio a fin.
-
-**Fases sugeridas:**
-1. Hoy: traductor + verificador + bootcamp interactivo (4 lecciones).
-2. +3 meses: bootcamp con videos, más lecciones, evaluaciones, certificación.
-3. +6 meses: proyectos de alumnos + comunidad/foro + piloto institucional.
-4. +12 meses: expansión a Python y otros entornos; networking LatAm.
+| Fecha | Hito |
+|---|---|
+| 2026-05-23 | Estructura base del repositorio |
+| 2026-06-20 | Visión: un traductor de DSGE a Dynare; el investigador deriva, la IA transcribe |
+| 2026-06-21 | MacroBuilt en línea: verificador, traductor, OCR y bootcamp; despliegue en Hugging Face |
+| 2026-06-23 | Presentado como proyecto final (formato *startup*) de Data Science con Python; archivo en `docs/startup/` |
+| 2026-10-19 | Manual oficial ingerido en la base de conocimiento; `rbc_analytical.mod` corrido en Dynare |
+| 2026-11-05 | Crash course completo: handout, slides y taller |
+| 2026-12-08 | Crash course abierto a todos; nuevo README; MacroBuilt con clave propia de cada usuario; reorganización del repo |

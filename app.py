@@ -3,6 +3,9 @@ app.py — Interfaz Gradio de MacroBuilt (entrypoint para Hugging Face Spaces).
 
 MacroBuilt — Tu laboratorio macroeconómico.
 Pestañas: Traducir · Foto de pizarra (OCR PaddleOCR) · Bootcamp interactivo · Verificar.
+
+Cada usuario trae su propia clave de API (BYOK): la app pública nunca usa una
+clave del servidor (ver dynare_translate/core/translator.py).
 """
 
 from __future__ import annotations
@@ -11,7 +14,9 @@ import os
 
 import gradio as gr
 
-from dynare_translate.core.translator import translate
+from dynare_translate.core.translator import (
+    DEFAULT_PROVIDER, PROVIDERS, server_key_allowed, translate,
+)
 from dynare_translate.core.verifier import analyze
 from dynare_translate.core.ocr import image_to_text
 from dynare_translate.core import bootcamp
@@ -31,6 +36,7 @@ THEME = gr.themes.Soft(
 CSS = """
 .gradio-container {max-width: 1080px !important; margin: 0 auto !important;}
 #mb-hero {border-radius: 18px; box-shadow: 0 10px 30px rgba(79,70,229,.18);}
+#mb-hero, #mb-hero div, #mb-hero span {color: #fff !important;}
 .mb-chip {background: rgba(255,255,255,.18); padding: 5px 11px; border-radius: 999px;
           font-size: 12.5px; white-space: nowrap;}
 .mb-note {color: var(--body-text-color-subdued); font-size: 13px;}
@@ -56,8 +62,10 @@ HERO = """
 
 FOOTER = """
 <div style="text-align:center; margin-top:14px;" class="mb-note">
-  <b>MacroBuilt</b> · Tu laboratorio macroeconómico · Hecho para alumnos de Macro de la UP<br>
-  Verificador determinista open-source · Traducción con DeepSeek · OCR con PaddleOCR (PP-OCRv4)
+  <b>MacroBuilt</b> · Tu laboratorio macroeconómico · Parte del proyecto abierto
+  <a href="https://github.com/alejandroventuraventurameza-tech/skill_dynare" target="_blank">skill_dynare</a><br>
+  Verificador determinista open-source · Traducción con tu propia clave (DeepSeek, OpenAI o Anthropic) ·
+  OCR con PaddleOCR (PP-OCRv4)
 </div>
 """
 
@@ -86,7 +94,49 @@ Ecuaciones (ya derivadas):
 """
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_GOLDEN_MOD = os.path.join(_HERE, "examples", "01_rbc", "rbc_basic.mod")
+_GOLDEN_MOD = os.path.join(_HERE, "examples", "01_rbc", "rbc_analytical.mod")
+_EXAMPLE_PHOTOS = {
+    "manuscrito": os.path.join(_HERE, "assets", "ejemplos", "pizarra_rbc.jpeg"),
+    "impreso": os.path.join(_HERE, "assets", "ejemplos", "hoja_demo_rbc.png"),
+}
+
+# --------------------------------------------------------------------------- #
+# Clave de API del usuario (BYOK)
+# --------------------------------------------------------------------------- #
+
+_DEFAULT_PROVIDER = DEFAULT_PROVIDER if DEFAULT_PROVIDER in PROVIDERS else "deepseek"
+
+PROVIDER_CHOICES = [
+    ("DeepSeek", "deepseek"),
+    ("OpenAI", "openai"),
+    ("Anthropic (Claude)", "anthropic"),
+]
+
+
+def _key_help() -> str:
+    links = " · ".join(
+        f"[{cfg['label']}]({cfg['keys_url']})" for cfg in PROVIDERS.values()
+    )
+    text = (
+        "Cada persona usa **su propia clave**. Se envía solo con tu solicitud, "
+        "**no se guarda ni queda registrada**, y el costo va a tu cuenta: con "
+        "DeepSeek, la opción más económica, una traducción cuesta del orden de "
+        f"un centavo de dólar. Consigue una clave en {links}.\n\n"
+        "_El verificador, el bootcamp y el OCR funcionan sin clave._"
+    )
+    if server_key_allowed():
+        text += (" _En local, si dejas el campo vacío se usa la clave de tu "
+                 "archivo `.env`._")
+    return text
+
+
+def _model_placeholder(provider: str) -> str:
+    cfg = PROVIDERS.get(provider) or PROVIDERS["deepseek"]
+    return f"Por defecto: {cfg['model']}"
+
+
+def on_provider_change(provider: str):
+    return gr.update(placeholder=_model_placeholder(provider))
 
 
 def _load_golden_mod() -> str:
@@ -101,14 +151,25 @@ def _load_golden_mod() -> str:
 # Callbacks
 # --------------------------------------------------------------------------- #
 
-def do_translate(economic_input: str, learning_mode: bool = False):
-    result = translate(economic_input, learning_mode=bool(learning_mode))
+def do_translate(economic_input: str, learning_mode: bool = False,
+                 provider: str = "", api_key: str = "", model: str = ""):
+    result = translate(
+        economic_input,
+        learning_mode=bool(learning_mode),
+        provider=provider or None,
+        api_key=api_key or None,
+        model=model or None,
+    )
     if result.error and not result.mod_code:
         return "", f"### ⚠️ No se pudo traducir\n\n{result.error}", ""
     report_md = result.report.to_markdown() if result.report else ""
     if result.repairs:
         report_md = (f"_Auto-reparación aplicada: {result.repairs} iteración(es)._\n\n"
                      + report_md)
+    if result.error:
+        report_md = f"### ⚠️ La traducción se interrumpió\n\n{result.error}\n\n" + report_md
+    if result.model:
+        report_md += f"\n\n<sub>Traducido con {result.provider} · {result.model}</sub>"
     return result.mod_code, report_md, result.explanation
 
 
@@ -165,10 +226,42 @@ def bc_solution(idx):
 # UI
 # --------------------------------------------------------------------------- #
 
+# Gradio 6 movió `theme` y `css` de gr.Blocks() a launch(); se soportan ambos.
+_GRADIO_MAJOR = int(gr.__version__.split(".")[0])
+_STYLE = {"theme": THEME, "css": CSS}
+
+
+def launch_kwargs() -> dict:
+    """Argumentos de estilo para demo.launch() (solo en Gradio >= 6)."""
+    return dict(_STYLE) if _GRADIO_MAJOR >= 6 else {}
+
+
 def build_demo() -> gr.Blocks:
-    with gr.Blocks(title="MacroBuilt — Tu laboratorio macroeconómico",
-                   theme=THEME, css=CSS) as demo:
+    blocks_kwargs = {"title": "MacroBuilt — Tu laboratorio macroeconómico"}
+    if _GRADIO_MAJOR < 6:
+        blocks_kwargs.update(_STYLE)
+    with gr.Blocks(**blocks_kwargs) as demo:
         gr.HTML(HERO)
+
+        # ---- Clave de API del usuario (compartida por las dos traducciones) ----
+        with gr.Accordion("🔑 Tu clave de API (solo hace falta para traducir)",
+                          open=True):
+            gr.Markdown(_key_help(), elem_classes="mb-note")
+            with gr.Row():
+                provider = gr.Dropdown(PROVIDER_CHOICES, value=_DEFAULT_PROVIDER,
+                                       label="Proveedor", scale=1)
+                # type="password": además de ocultarla, Gradio guarda este campo
+                # como null en el historial de ejecuciones del navegador
+                # (verificado con Gradio 6.33), así que la clave nunca queda
+                # almacenada en el equipo del usuario.
+                api_key = gr.Textbox(
+                    label="Tu clave de API", type="password",
+                    placeholder="Pega aquí tu clave (sk-…)", scale=2)
+                model = gr.Textbox(
+                    label="Modelo (opcional)",
+                    placeholder=_model_placeholder(_DEFAULT_PROVIDER), scale=1)
+            provider.change(on_provider_change, provider, model)
+        key_inputs = [provider, api_key, model]
 
         # ---- Tab 1: Traducir ----
         with gr.Tab("✍️ Traducir"):
@@ -185,7 +278,7 @@ def build_demo() -> gr.Blocks:
             out_code = gr.Code(label="Archivo .mod", language="python")
             out_report = gr.Markdown()
             out_expl = gr.Markdown()
-            btn.click(do_translate, inputs=[inp, learn],
+            btn.click(do_translate, inputs=[inp, learn] + key_inputs,
                       outputs=[out_code, out_report, out_expl])
 
         # ---- Tab 2: Foto de pizarra ----
@@ -198,6 +291,11 @@ def build_demo() -> gr.Blocks:
                 "`I`↔`1` o `^`↔`~`; corrígelo en la caja antes de traducir._"
             )
             img = gr.Image(type="filepath", label="Foto de tus ecuaciones")
+            gr.Examples(
+                examples=[[_EXAMPLE_PHOTOS["manuscrito"]], [_EXAMPLE_PHOTOS["impreso"]]],
+                inputs=[img],
+                label="¿No tienes una foto a mano? Prueba con una de estas",
+            )
             ocr_btn = gr.Button("Leer ecuaciones (OCR)")
             extracted = gr.Textbox(
                 label="Texto leído — revísalo y corrígelo antes de traducir",
@@ -210,7 +308,7 @@ def build_demo() -> gr.Blocks:
             out_code2 = gr.Code(label="Archivo .mod", language="python")
             out_report2 = gr.Markdown()
             out_expl2 = gr.Markdown()
-            trans_btn2.click(do_translate, inputs=[extracted, learn2],
+            trans_btn2.click(do_translate, inputs=[extracted, learn2] + key_inputs,
                              outputs=[out_code2, out_report2, out_expl2])
 
         # ---- Tab 3: Bootcamp interactivo ----
@@ -259,4 +357,6 @@ def build_demo() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    build_demo().launch()
+    demo = build_demo()
+    demo.queue(default_concurrency_limit=4, max_size=64)
+    demo.launch(**launch_kwargs())

@@ -90,7 +90,7 @@ plataforma TUNI.PE de SUNEDU.
     flujo de macro a Estudiante Pro (S/ 49/semestre) aporta ingreso complementario.
 
 *Cifras UP: oficiales de la propia universidad (ver
-`docs/research/UP_matriculados_pregrado_2025.pdf`): Economía pregrado 2025-II =
+`research/UP_matriculados_pregrado_2025.pdf`): Economía pregrado 2025-II =
 1,605 matriculados (egresados 2025-II = 79). Secciones/alumnos por curso y certeza
 de uso de Dynare (UP, PUCP) aportados por el founder como TA.*
 

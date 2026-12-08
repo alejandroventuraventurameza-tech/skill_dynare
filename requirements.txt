@@ -1,7 +1,11 @@
-# Gradio sin fijar versión: Hugging Face instala su versión actual (compatible
-# con su entorno). openai cubre DeepSeek (API compatible con OpenAI).
+# Interfaz web. Sin fijar versión: Hugging Face instala la actual. app.py es
+# compatible con Gradio 5 y 6 (en 6, el tema y el CSS se pasan a launch()).
 gradio
+
+# Proveedores LLM. Cada usuario pone su propia clave en la app (BYOK).
+# openai también cubre DeepSeek (API compatible con OpenAI).
 openai>=1.40.0
+anthropic>=0.40.0
 
 # OCR de la foto de pizarra: modelos PaddleOCR (PP-OCRv4) vía ONNX Runtime
 # (ligero, sin paddlepaddle). Requiere libgl1 (ver packages.txt).

@@ -22,7 +22,7 @@ Estado al 2026-06-21 (presenta martes 23). Leyenda: ✅ listo · 🟡 parcial ·
 - 🔴 Video demo de 2–3 min (link en README)
 - 🟡 Diagrama de arquitectura (lo prepara el equipo IA, pendiente)
 - ✅ Sección en README con herramientas del curso usadas y dónde
-- ✅ ≥5 evidencias de validación en `docs/research/` (encuesta n=59)
+- ✅ ≥5 evidencias de validación en `research/` (encuesta n=59)
 - ✅ Commits repartidos en el tiempo
 - ✅ Sin secretos commiteados (.env y datos con PII gitignoreados)
 

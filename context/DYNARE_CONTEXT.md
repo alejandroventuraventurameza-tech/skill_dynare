@@ -498,8 +498,9 @@ número de ecuación. Las tags también identifican ecuaciones para `model_remov
 Otras: `hp_filter=1600` (momentos de ciclo económico), `loglinear`, `nograph`, `nomoments`,
 `nocorr`, `noprint`, `graph_format=pdf`.
 
-> Nota de versión: el repo originalmente apuntaba a 5.x/6.x; el curso y las classnotes
-> Ventura & Echevarría usan **Dynare 7.0** (retrocompatible en su mayoría).
+> Nota de versión: el repo originalmente apuntaba a 5.x/6.x; el crash course y las
+> classnotes (`context/classnotes_introduction_dynare.tex`) usan **Dynare 7.x**
+> (probado con 7.1 y 7.2 sobre MATLAB R2026a; retrocompatible en su mayoría).
 
 
 ---

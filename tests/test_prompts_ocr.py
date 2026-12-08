@@ -40,3 +40,15 @@ def test_ocr_inference_if_available():
     img.save(path)
     text = image_to_text(path)
     assert "Y" in text and "C" in text
+
+
+def test_normalize_math_text_fixes_unambiguous_confusions():
+    from dynare_translate.core.ocr import normalize_math_text
+    raw = "Y=C+工\nK=（l-delta)*K(-l)+工\nc(+l)^(-sigma)"
+    assert normalize_math_text(raw) == "Y=C+I\nK=(1-delta)*K(-1)+I\nc(+1)^(-sigma)"
+
+
+def test_normalize_math_text_keeps_labor_variable():
+    from dynare_translate.core.ocr import normalize_math_text
+    assert normalize_math_text("w = phi*l/c") == "w = phi*l/c"
+    assert normalize_math_text("y = l") == "y = l"
