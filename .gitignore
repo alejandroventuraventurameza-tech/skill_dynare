@@ -37,3 +37,30 @@ _preview_*
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# Dynare: carpeta de salida que se crea al correr (<nombre_del_.mod>/):
+# Output/ (*_results.mat), model/ (bytecode/json), graphs/ (IRFs) y checksum.
+# Se regeneran en cada corrida — NO versionar. (+<nombre>/ ya cubierto por +*/ arriba.)
+examples/**/Output/
+examples/**/model/
+examples/**/graphs/
+examples/**/checksum
+crash_course/**/Output/
+crash_course/**/model/
+crash_course/**/graphs/
+crash_course/**/checksum
+
+# Estado local de herramientas de IA (no versionar)
+.claude/
+
+# Material de referencia con copyright (NO publicar)
+crash_course/galindo_montecinos_ortiz*.pdf
+
+crash_course/*.pdf
+
+# Material complementario del libro de GMO (codigos y datos con derechos): NO publicar
+crash_course/gmo_material/
+
+# Solucion del taller: se comparte fuera del repo publico
+crash_course/taller/rbc_taller_solucion.mod
+crash_course/taller/SOLUCIONARIO.md
